@@ -151,7 +151,7 @@ Configuration values are set in the config.py file. The application currently al
 
 # Testing
 
-Included in the repository is a sanity testing suite which tests basic functionality of umpire using a test repository hosted in one of Signiant's development accounts (DEV1). Among the things tested are: 
+Included in the repository is a sanity testing suite which tests basic functionality of umpire using a test repository which will need to be configured on a per user basis. Among the things tested are: 
 
 * Asynchronous downloads
 * tgz and zip unpacking
