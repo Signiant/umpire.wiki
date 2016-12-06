@@ -67,7 +67,8 @@ Notes:
 
 Deploy contains the coordinating logic of umpire, and is responsible for parsing the JSON deployment file and kicking off the modules which fetch and unpack the dependencies. The options that the JSON file can contain are documented in the README file at the root of the project. 
 
-Deploy will read the data from the JSON file and start a "Fetch" module for each dependency listed. Since each dependency is 
+Deploy will read the data from the JSON file and start a "Fetch" module for each dependency listed.
+
 (TODO: extract reading logic and create an adapter, so other data types are supported)
 
 Notes: 
