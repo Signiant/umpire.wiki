@@ -1,8 +1,3 @@
-# Table of Contents
-1. [Background](#example)
-2. [Example2](#example2)
-3. [Third Example](#third-example)
-
 # Development Background
 
 Umpire has gone through a lot of iterations, and currently exists somewhere between a beta release and v1. While it's not perfect by any means, it does do its job admirably well. It prominently uses the multiprocessing library to create asynchronous tasks, and is able to 
