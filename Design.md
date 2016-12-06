@@ -55,7 +55,11 @@ The ModuleExector class extends Module, and provides an entrypoint for Python. A
 
 ## umpire.py
 
-Umpire.py is the entrypoint for the application and contains the Umpire class, which is a ModuleExecutor type. It parses the system argument vector (sys.argv) itself, and does not use the kwargs passed in (though it should be modified to do so). It determines where the Umpire cache should exist, and then calls the Deploy module synchronously. 
+Umpire.py is the entrypoint for the application and contains the Umpire class, which is a ModuleExecutor type. It determines where the Umpire cache should exist, and then calls the Deploy module synchronously. 
+
+Notes:
+
+* It parses the system argument vector (sys.argv) itself, and does not use the kwargs passed in. It should be modified to use the kwargs.
 
 ## deploy.py
 
@@ -81,13 +85,14 @@ Notes:
 
 ## s3.py (in MaestroOps)
 
-s3.py contains the AsyncS3Downloader module. It takes an S3 URL, and can query AWS S3 case-insensitively to find the corresponding package and download it to a specific location.
+s3.py contains S3 helper functions the AsyncS3Downloader module. It takes an S3 URL, and can query AWS S3 case-insensitively to find the corresponding package and download it to a specific location.
 
 Notes:
 
 * AsyncS3Downloader will download *ALL* files matching a prefix. That said, each "folder" in S3 should only contain a single package. Multiple packages will lead to undefined behaviour.
 * It has some hooks for progress reporting, though it is unclear how to accomplish this in the higher levels of the application.
-* Relies on the boto3 library. 
+* S3.py uses boto3, and will use the same authentication schemes that boto3 offers. 
+* All authenticated calls to s3 will fallback to anonymous credentials, and will throw an exception if that fails. 
 
 ## unpack.py 
 
@@ -99,27 +104,71 @@ The beginnings of an self-auto-updating process which would keep umpire updated 
 
 # Cache
 
-The cache is a simple representation of dependencies that have been downloaded remotely. 
+The cache is a simple representation of dependencies that have been downloaded remotely. The cache contains separate folders for different repositories. Files are copied or linked directly from this location.
 
 ## Layout
 
+The cache root contains a "downloading" folder, which houses incomplete files while they are downloading. Additionally, it contains caches for each repository. A repository cache is prefixed with the identifier followed by the type (currently only "s3"). 
+
+For example: `thirdpartydependencies.s3`
+
+Within each repository cache is a copy of the file structure that exists on the remote cache. For umpire this is currently:
+
+$PLATFORM/$NAME/$VERSION/
+
+For example: `win64/dds_client/v1`
+
+Within this folder contains the dependency files, which are either linked or copied from this location.
+
 ## Lockfiles (.umplock)
 
-## Info files (.umpinfo)
+Since Umpire is multi-processed, and has the ability to share caches across systems, lockfiles are a necessity on a per-dependency basis. As of the latest version, lockfiles have a specific format and name. A .umplock file looks like this:
+
+`host_id::pid`
+
+Where the host_id is a unique identifier for the host, and the pid is the process ID. These two value determine how/if/when the Umpire process reading the lockfile can unlock so it may re-lock and modify the dependency. For example, if the host_id matches the host_id of the calling Umpire, and the pid no longer exists, Umpire will detect this and remove the lockfile. More situations are defined within the "lock" method of the cache.
+
+Notes:
+
+* The "unique identifier for the lock file is currently the hostname -- not unique!
+* The "worst-case" situation has umpire wait 300s for the cache to unlock. This is when the host_id does not match the host_id of the calling process. This timeout is configurable. 
+
+## Info files (.umpire)
+
+Info files contain information regarding the current level of the cache. These files currently only exist in the folder containing the dependency, and contain info like the MD5, name, platform, version and the version of the .umpire file for backwards compatibility. 
 
 ## Bugs and limitations
 
 * You cannot have the same dependency in the same repository using `"unpack": True` and `"unpack": False` -- this will cause umpire to deploy whichever version was added to the cache first.
-
 * There is currently no clean up logic for dependencies that have new versions. Once a dependency version has been cached, it will exist indefinitely.
 
 # Configuration
 
+Configuration values are set in the config.py file. The application currently always uses the default values as this file is overwritten every upgrade. Effort will need to be made to migrate this to a proper configuration file. 
+
 # Testing
 
-# The Future
+Included in the repository is a sanity testing suite which tests basic functionality of umpire using a test repository hosted in one of Signiant's development accounts (DEV1). Among the things tested are: 
+
+* Asynchronous downloads
+* tgz and zip unpacking
+* Contention on a single dependency (i.e. lockfiles)
+* Deployment using copy
+* Deployment using symlink
+
+You can run the entire suite of tests with two commands:
+
+```
+ cd ./umpire/test
+ python -m unittest discover -s . -p 'tc*.py'
+```
+
+Currently these tests only run on UNIX based systems. 
 
 # Design Problems 
 
 ## Inter-dependencies
 It has quite a few interdependencies, and a switch to using dependency injection is planned, and is evident in some parts of the code, though far from complete and would require some rethinking around the base classes. 
+
+## Lengthy methods
+Due to the design choices in umpire, this can result in long methods for a Module. Since Modules are procedural in nature, this isn't that large of a problem -- though some effort into refactoring should be made.
