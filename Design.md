@@ -27,9 +27,10 @@ Where the methods provide the following functionality:
 | \_\_init\_\_ | Takes an ObjectContainer (defined in MaestroOps) as a parameter, which is an semi-IoC container type instance and should contain all the Module types used within the application. |
 | getObject | Takes a Module's id, and will return the instance of that object. Useful for singletons. (Not implemented) |
 | getObjectInstance | Takes a Module's id, and will return a *new* instance of that object. |
+| help | Prints the HELPTEXT (deprecated) |
 | run | Takes a set of kwargs as parameters, and runs the task. This is the main method of a Module. Do not call this method directly, call start(). |
 | start | Calls run(). |
-| help | Prints the HELPTEXT (deprecated) |
+
 
 ## AsyncModule
 
