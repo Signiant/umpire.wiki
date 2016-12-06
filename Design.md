@@ -103,11 +103,11 @@ A very simple module which will determine which unpacking method to use based on
 
 ## update.py (Unused)
 
-The beginnings of an self-auto-updating process which would keep umpire updated automatically. This was scrapped, but the code still exists here and is called from deploy.py (though it will never reach there, unless the flag is changed manually). 
+The beginnings of an self-auto-updating process which would keep umpire updated automatically. This was scrapped, but the code still exists here and is referenced from deploy.py (though it will never reach there, unless the flag is changed manually). 
 
 # Cache
 
-The cache is a simple representation of dependencies that have been downloaded remotely. The cache contains separate folders for different repositories. Files are copied or linked directly from this location.
+The cache is a simple representation of dependencies that have been downloaded from the remote repository. The root of cache contains separate folders for different repositories. Files are copied or linked directly from this location.
 
 ## Layout
 
