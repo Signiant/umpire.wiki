@@ -29,6 +29,7 @@ Where the methods provide the following functionality:
 | getObjectInstance | Takes a Module's id, and will return a *new* instance of that object. |
 | run | Takes a set of kwargs as parameters, and runs the task. This is the main method of a Module. Do not call this method directly, call start(). |
 | start | Calls run(). |
+| help | Prints the HELPTEXT (deprecated) |
 
 ## AsyncModule
 
