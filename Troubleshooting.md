@@ -19,10 +19,8 @@ Ex: `umpire --debug ./deployment.json`
 
 #### Compressed Package Creation
 Create a compressed package dependency file as either ...
- * A compressed tar file using the command 'tar czvf package_name.tar.gz [files]' (Linux/OS X)
- * A compressed zip file using the command 'zip -r package_name.zip [files]' (Linux/OS X)
-
-Ex: `umpire --debug ./deployment.json`
+ * A compressed tar file using the command `tar czvf package_name.tar.gz [files]` (Linux/OS X)
+ * A compressed zip file using the command `zip -r package_name.zip [files]` (Linux/OS X)
 
 ## Upgrade Errors
 
